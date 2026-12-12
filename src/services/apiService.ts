@@ -200,12 +200,23 @@
   const orderRef = doc(db, 'orders', order.orderId);
   const customerRef = doc(db, 'customers', order.customerId);
 
-  const { actualCompletion, ...orderWithoutCompletion } = order;
+  const removeUndefined = (value: any): any => {
+  if (Array.isArray(value)) {
+    return value.map(removeUndefined);
+  }
 
-  const orderToSave =
-    actualCompletion === undefined
-      ? orderWithoutCompletion
-      : order;
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, fieldValue]) => fieldValue !== undefined)
+        .map(([key, fieldValue]) => [key, removeUndefined(fieldValue)])
+    );
+  }
+
+  return value;
+};
+
+const orderToSave = removeUndefined(order);
 
   await runTransaction(db, async (transaction) => {
     const existingOrder = await transaction.get(orderRef);

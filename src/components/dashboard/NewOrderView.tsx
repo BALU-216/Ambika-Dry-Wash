@@ -339,8 +339,10 @@ const newOrder = await createOrder({
       status: 'Order Received',
       estimatedCompletion: new Date(estimatedDateStr).toISOString(),
       deliveryRequired,
-      deliveryOption: deliveryRequired ? 'Doorstep Delivery' : 'Shop Pickup',
-      deliveryAddress: deliveryRequired ? deliveryAddress : undefined,
+deliveryOption: deliveryRequired ? 'Doorstep Delivery' : 'Shop Pickup',
+...(deliveryRequired
+  ? { deliveryAddress: deliveryAddress.trim() }
+  : {}),
       paymentMethod,
       paymentStatus: paymentMethod === 'Pending' ? 'Unpaid' : paymentStatus,
       assignedStaffName: assignedStaff ? `${assignedStaff.name} (${assignedStaff.role})` : 'Front Desk Staff',
